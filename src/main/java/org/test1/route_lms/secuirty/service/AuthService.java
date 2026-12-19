@@ -1,19 +1,14 @@
 package org.test1.route_lms.secuirty.service;
 
 import lombok.RequiredArgsConstructor;
-import org.springframework.http.HttpStatus;
 import org.springframework.security.authentication.AuthenticationManager;
 import org.springframework.security.authentication.UsernamePasswordAuthenticationToken;
 import org.springframework.security.core.Authentication;
 import org.springframework.security.core.AuthenticationException;
 import org.springframework.security.core.userdetails.UserDetails;
-import org.springframework.security.core.userdetails.UserDetailsService;
 import org.springframework.stereotype.Service;
-import org.test1.route_lms.Exception.UserException;
 import org.test1.route_lms.dto.user.UserRequest;
 import org.test1.route_lms.dto.user.UserResponse;
-import org.test1.route_lms.enums.UserRole;
-import org.test1.route_lms.model.User;
 import org.test1.route_lms.secuirty.dto.AuthResponse;
 import org.test1.route_lms.secuirty.dto.LoginRequest;
 import org.test1.route_lms.service.UserService;
@@ -26,9 +21,7 @@ public class AuthService {
     private final AuthenticationManager authenticationManager;
 
     public UserResponse register(UserRequest userRequest){
-        UserResponse userResponse=userService.registerStudent(userRequest);
-        userResponse.setAuthResponse(CreateAuthToken(userRequest.getEmail()));
-        return userResponse;
+        return userService.registerStudent(userRequest);
     }
 
     public AuthResponse CreateAuthToken(String email){

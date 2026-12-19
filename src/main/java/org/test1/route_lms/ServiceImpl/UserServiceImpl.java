@@ -7,7 +7,6 @@ import org.springframework.security.core.Authentication;
 import org.springframework.security.core.authority.SimpleGrantedAuthority;
 import org.springframework.security.core.context.SecurityContextHolder;
 import org.springframework.security.core.userdetails.UserDetails;
-import org.springframework.security.core.userdetails.UsernameNotFoundException;
 import org.springframework.security.crypto.password.PasswordEncoder;
 import org.springframework.stereotype.Service;
 import org.test1.route_lms.Exception.UserException;
@@ -17,7 +16,6 @@ import org.test1.route_lms.enums.UserRole;
 import org.test1.route_lms.mapper.UserMapper;
 import org.test1.route_lms.model.User;
 import org.test1.route_lms.repository.UserRepo;
-import org.test1.route_lms.secuirty.service.AuthService;
 import org.test1.route_lms.service.UserService;
 
 import static org.springframework.security.core.userdetails.User.withUsername;
@@ -38,14 +36,23 @@ public class UserServiceImpl implements UserService {
     }
 
     @Override
-    public UserResponse getCurrentUser() {
+    public User getUserFromAuthentication(){
         Authentication authentication = SecurityContextHolder.getContext().getAuthentication();
-        if (authentication == null) {
-            throw new UserException(HttpStatus.CONFLICT,"Invalid username or password nullll");
-        }
+        if (authentication == null)
+            throw new UserException(HttpStatus.CONFLICT,"Invalid username or password");
         String email = authentication.getName();
-        User user =userRepo.findUserByEmailIgnoreCase(email).orElseThrow(()->new UserException(HttpStatus.CONFLICT,"Invalid username or password  -> "+email));
-        return userMapper.mapToUserResponse(user);
+        return userRepo.findUserByEmailIgnoreCase(email).orElseThrow
+                (()->new UserException(HttpStatus.CONFLICT,"Invalid username or password" ));
+    }
+
+    @Override
+    public User getUserById(Long userId) {
+        return userRepo.findById(userId).orElseThrow(()->new UserException(HttpStatus.NOT_FOUND,"user not found"));
+    }
+
+    @Override
+    public UserResponse getUserDetails() {
+        return userMapper.mapToUserResponse(getUserFromAuthentication());
     }
 
     @Override

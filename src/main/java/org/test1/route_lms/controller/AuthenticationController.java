@@ -13,7 +13,6 @@ import org.test1.route_lms.dto.user.UserResponse;
 import org.test1.route_lms.secuirty.dto.AuthResponse;
 import org.test1.route_lms.secuirty.dto.LoginRequest;
 import org.test1.route_lms.secuirty.service.AuthService;
-import org.test1.route_lms.service.UserService;
 
 @RestController
 @RequestMapping("/api/v1/auth")

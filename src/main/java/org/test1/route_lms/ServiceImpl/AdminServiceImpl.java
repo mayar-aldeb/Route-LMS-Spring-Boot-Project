@@ -11,7 +11,6 @@ import org.test1.route_lms.enums.UserRole;
 import org.test1.route_lms.mapper.UserMapper;
 import org.test1.route_lms.model.User;
 import org.test1.route_lms.repository.UserRepo;
-import org.test1.route_lms.secuirty.service.AuthService;
 import org.test1.route_lms.service.AdminService;
 @Service
 @RequiredArgsConstructor
@@ -19,7 +18,6 @@ public class AdminServiceImpl implements AdminService {
     private final UserRepo userRepo;
     private final UserMapper userMapper;
     private final PasswordEncoder passwordEncoder;
-    private final AuthService authService;
 
     @Override
     public UserResponse createInstructor(UserRequest userRequest) {
@@ -29,8 +27,6 @@ public class AdminServiceImpl implements AdminService {
         user.setPassword(passwordEncoder.encode(user.getPassword()));
         user.setRole(UserRole.INSTRUCTOR);
         userRepo.save(user);
-        UserResponse  userResponse = userMapper.mapToUserResponse(user);
-        userResponse.setAuthResponse(authService.CreateAuthToken(user.getEmail()));
-        return userResponse;
+        return userMapper.mapToUserResponse(user);
     }
 }

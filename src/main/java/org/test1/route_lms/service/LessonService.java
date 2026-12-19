@@ -1,0 +1,10 @@
+package org.test1.route_lms.service;
+
+import org.springframework.stereotype.Service;
+import org.test1.route_lms.dto.lesson.LessonRequest;
+import org.test1.route_lms.dto.lesson.LessonResponse;
+
+@Service
+public interface LessonService {
+    LessonResponse createLesson(LessonRequest lessonRequest,Long courseId);
+}

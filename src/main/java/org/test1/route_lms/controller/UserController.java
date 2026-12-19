@@ -1,6 +1,7 @@
 package org.test1.route_lms.controller;
 
 import lombok.RequiredArgsConstructor;
+import org.springframework.http.HttpStatus;
 import org.springframework.http.ResponseEntity;
 import org.springframework.security.access.prepost.PreAuthorize;
 import org.springframework.security.core.userdetails.UserDetails;
@@ -18,7 +19,7 @@ public class UserController {
 
     @GetMapping("/me")
     @PreAuthorize("hasAnyRole('STUDENT','ADMIN','INSTRUCTOR')")
-    public ResponseEntity<UserResponse> getCurrentUser(){
-        return ResponseEntity.ok(userService.getCurrentUser());
+    public ResponseEntity<UserResponse> getUserDetails(){
+        return ResponseEntity.status(HttpStatus.CREATED).body(userService.getUserDetails());
     }
 }
