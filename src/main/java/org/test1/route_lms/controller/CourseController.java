@@ -8,6 +8,7 @@ import org.springframework.http.HttpStatus;
 import org.springframework.http.ResponseEntity;
 import org.springframework.security.access.prepost.PreAuthorize;
 import org.springframework.web.bind.annotation.*;
+import org.test1.route_lms.dto.Course.CourseDetailsResponse;
 import org.test1.route_lms.dto.Course.CourseRequest;
 import org.test1.route_lms.dto.Course.CourseResponse;
 import org.test1.route_lms.dto.Course.UpdateCourseRequest;
@@ -61,6 +62,11 @@ public class CourseController {
                                                               @RequestParam(required = false)  String sort) {
         return ResponseEntity.ok(courseService.getCourses(title, level, tag, page, size, sort));
 
+    }
+
+    @GetMapping("/{id}")
+    public ResponseEntity<CourseDetailsResponse> getCourse(@PathVariable Long id) {
+        return  ResponseEntity.ok(courseService.getCourseDetails(id));
     }
 
 

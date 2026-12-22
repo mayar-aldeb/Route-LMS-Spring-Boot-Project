@@ -1,6 +1,7 @@
 package org.test1.route_lms.ServiceImpl;
 
 import lombok.RequiredArgsConstructor;
+import org.springframework.cache.annotation.CacheEvict;
 import org.springframework.http.HttpStatus;
 import org.springframework.stereotype.Service;
 import org.test1.route_lms.Exception.CourseException;
@@ -25,6 +26,7 @@ public class LessonServiceImpl  implements LessonService {
     private final UserService userService;
 
     @Override
+    @CacheEvict(cacheNames = "courses", key="#courseId")
     public LessonResponse createLesson(LessonRequest lessonRequest,Long courseId) {
         Course course = courseService.getCourseById(courseId);
         User user = userService.getUserFromAuthentication();

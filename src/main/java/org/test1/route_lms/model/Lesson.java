@@ -20,7 +20,7 @@ public class Lesson {
     @Column(nullable = false)
     private String content;
     @Column(nullable = false)
-    private Integer orderIndex;
+    private int orderIndex;
     @Column(nullable = false)
     private Integer durationMinutes;
 }

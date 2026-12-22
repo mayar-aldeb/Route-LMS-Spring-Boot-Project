@@ -14,6 +14,4 @@ public class CourseResponse {
     private String description;
     private CourseLevel courseLevel;
     private CourseStatus status;
-    private UserResponse instructor;
-    private List<String> tagNames;
 }

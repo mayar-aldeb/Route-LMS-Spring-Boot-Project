@@ -8,6 +8,7 @@ import org.test1.route_lms.enums.CourseStatus;
 
 import java.time.LocalDateTime;
 import java.util.List;
+import java.util.Set;
 
 @Getter
 @Setter
@@ -25,10 +26,10 @@ public class Course {
     private CourseLevel courseLevel;
     @Enumerated(EnumType.STRING)
     private CourseStatus status= CourseStatus.DRAFT;
-    @ManyToOne
+    @ManyToOne(fetch = FetchType.LAZY)
     @JoinColumn(nullable = false)
     private User instructor;
-    @ManyToOne
+    @ManyToOne(fetch = FetchType.LAZY)
     private Course prerequisite;
     @ManyToMany
     @JoinTable(
@@ -36,9 +37,9 @@ public class Course {
             joinColumns = @JoinColumn(name = "course_id"),
             inverseJoinColumns = @JoinColumn(name = "tag_id")
     )
-    private List<Tag> tags;
+    private Set<Tag> tags;
     @OneToMany(mappedBy = "course")
-    private List<Lesson> lesson;
+    private List<Lesson> lessons;
     private LocalDateTime createdAt;
     private LocalDateTime updatedAt;
 

@@ -31,7 +31,8 @@ public class JwtService {
     }
 
     public String generateToken(UserDetails userDetails) {
-        List<String> roles = userDetails.getAuthorities().stream()
+        List<String> roles = userDetails.getAuthorities()
+                .stream()
                 .map(GrantedAuthority::getAuthority)
                 .toList();
         Date now = new Date();
@@ -54,7 +55,8 @@ public class JwtService {
                 .verifyWith(secretKey)
                 .build()
                 .parseSignedClaims(token)
-                .getPayload().getSubject();
+                .getPayload()
+                .getSubject();
     }
 
     public void loginFailure(LoginRequest loginRequest){
