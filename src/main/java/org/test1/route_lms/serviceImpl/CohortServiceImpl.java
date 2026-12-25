@@ -28,6 +28,8 @@ import org.test1.route_lms.service.EnrollmentService;
 import org.test1.route_lms.service.UserService;
 
 import java.math.BigDecimal;
+import java.math.RoundingMode;
+import java.util.List;
 
 
 @Service
@@ -104,7 +106,26 @@ public class CohortServiceImpl implements CohortService {
 
     @Override
     public BigDecimal calculateGrade(Enrollment enrollment) {
-        return null;
+        List<Assignment> assignments =enrollment.getCohort().getAssignments();
+        BigDecimal maxScores=BigDecimal.ZERO;
+        for(Assignment assignment:assignments){
+            maxScores=maxScores.add(BigDecimal.valueOf(assignment.getMaxScore()));
+        }
+        if (maxScores.compareTo(BigDecimal.ZERO) == 0)
+            return BigDecimal.ZERO.setScale(2, RoundingMode.HALF_UP);
+        User student =enrollment.getStudent();
+        List<Submission> submissions = assignments.stream()
+                .flatMap(assignment ->assignment.getSubmissions().stream())
+                .filter(submission -> submission.getStudent().getId().equals(student.getId()))
+                .toList();
+        BigDecimal grade = BigDecimal.ZERO;
+        for(Submission submission : submissions) {
+            if(submission.getFinalScore()==null)
+                continue;
+            grade=grade.add(BigDecimal.valueOf(submission.getFinalScore()));
+        }
+        return grade.multiply(BigDecimal.valueOf(100))
+                .divide(maxScores,2,RoundingMode.HALF_UP);
     }
 
     private CohortEnrollmentResponse mapToEnrollmentResponse(Enrollment enrollment) {
