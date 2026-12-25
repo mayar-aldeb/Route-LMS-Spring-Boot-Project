@@ -26,6 +26,7 @@ public class Course {
     @Enumerated(EnumType.STRING)
     private CourseLevel courseLevel;
     @Enumerated(EnumType.STRING)
+    @Builder.Default
     private CourseStatus status= CourseStatus.DRAFT;
     @ManyToOne(fetch = FetchType.LAZY)
     @JoinColumn(nullable = false)

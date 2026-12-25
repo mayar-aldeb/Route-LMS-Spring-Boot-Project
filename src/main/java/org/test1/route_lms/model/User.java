@@ -27,6 +27,7 @@ public class User {
     @Enumerated(EnumType.STRING)
     @Column(nullable = false)
     private UserRole role;
+    @Builder.Default
     private LocalDateTime createdAt= LocalDateTime.now();
     @OneToMany(mappedBy = "student")
     private List<Enrollment> enrollments;

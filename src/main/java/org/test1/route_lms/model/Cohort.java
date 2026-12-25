@@ -32,15 +32,18 @@ public class Cohort {
     private Integer capacity;
     @Column(nullable = false)
     @Enumerated(EnumType.STRING)
+    @Builder.Default
     private CohortStatus status=CohortStatus.OPEN;
     @OneToMany(mappedBy = "cohort")
     private List<Enrollment> enrollments;
     @Transient
+    @Builder.Default
     private CohortState cohortState =new OpenState();
     @Version
     private Long version;
     @Column(name ="enrollment_count")
-    private Integer enrollmentCount;
+    @Builder.Default
+    private Integer enrollmentCount=0;
     @OneToMany(mappedBy = "cohort")
     private List<Assignment> assignments;
 

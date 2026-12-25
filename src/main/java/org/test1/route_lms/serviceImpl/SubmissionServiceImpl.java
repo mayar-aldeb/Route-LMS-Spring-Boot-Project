@@ -61,15 +61,16 @@ public class SubmissionServiceImpl implements SubmissionService {
             throw new AssignmentException(HttpStatus.CONFLICT,"instructor hasn't access");
         if(gradeSubmissionRequest.getScore()>submission.getAssignment().getMaxScore())
             throw new AssignmentException(HttpStatus.CONFLICT,"score is bigger than max score");
+        if(submission.getStatus()==SubmissionStatus.GRADED)
+            throw new AssignmentException(HttpStatus.CONFLICT,"Already graded");
         submission.setScore(gradeSubmissionRequest.getScore());
         submission.setFeedback(gradeSubmissionRequest.getFeedback());
         submission.setStatus(SubmissionStatus.GRADED);
         Double finalGrade=submission.getScore();
         if(submission.getLate())
-            finalGrade= finalGrade-finalGrade*(submission.getAssignment().getPenaltyPercent()/100);
+            finalGrade= finalGrade-finalGrade*(submission.getAssignment().getPenaltyPercent().doubleValue()/100);
         submission.setFinalScore(finalGrade);
-        submissionRepo.save(submission);
-        return submissionMapper.toSubmissionResponse(submission);
+        return submissionMapper.toSubmissionResponse(submissionRepo.save(submission));
     }
 
     @Override

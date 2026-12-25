@@ -7,6 +7,7 @@ import org.springframework.http.HttpStatus;
 import org.springframework.http.ResponseEntity;
 import org.springframework.security.access.prepost.PreAuthorize;
 import org.springframework.web.bind.annotation.*;
+import org.test1.route_lms.dto.Cohort.CohortReportResponse;
 import org.test1.route_lms.dto.Cohort.CohortRequest;
 import org.test1.route_lms.dto.Cohort.CohortResponse;
 import org.test1.route_lms.dto.enrollment.CohortEnrollmentResponse;
@@ -14,6 +15,8 @@ import org.test1.route_lms.dto.user.UserRequest;
 import org.test1.route_lms.dto.user.UserResponse;
 import org.test1.route_lms.service.AdminService;
 import org.test1.route_lms.service.CohortService;
+
+import java.util.List;
 
 @RestController
 @RequestMapping("/api/v1/admin")
@@ -47,6 +50,19 @@ public class AdminController {
                                                                @RequestParam(defaultValue = "10") int size) {
         return cohortService.getEnrollmentsByCohortId(id, page, size);
     }
+
+    @PostMapping("/cohorts/{id}/close")
+    @PreAuthorize("hasRole('ADMIN')")
+    public void closeCohort(@PathVariable Long id) {
+        cohortService.closeCohort(id);
+    }
+
+    @GetMapping("reports/cohorts")
+    @PreAuthorize("hasRole('ADMIN')")
+    public ResponseEntity<List<CohortReportResponse>> reportCohorts(@RequestParam Long minEnrollments) {
+        return ResponseEntity.ok(cohortService.getCohortReport(minEnrollments));
+    }
+
 
 
 

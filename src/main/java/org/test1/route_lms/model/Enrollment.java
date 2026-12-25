@@ -26,7 +26,9 @@ public class Enrollment {
     @JoinColumn(nullable = false)
     private Cohort cohort;
     @Enumerated(EnumType.STRING)
+    @Builder.Default
     private EnrollmentStatus status=EnrollmentStatus.ACTIVE;
+    @Builder.Default
     private LocalDateTime enrolledAt=LocalDateTime.now();
     @JdbcTypeCode(SqlTypes.NUMERIC)
     @Column(precision = 5, scale = 2)

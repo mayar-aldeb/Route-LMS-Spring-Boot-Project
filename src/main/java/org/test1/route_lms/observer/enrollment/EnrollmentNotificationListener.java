@@ -1,4 +1,4 @@
-package org.test1.route_lms.observer;
+package org.test1.route_lms.observer.enrollment;
 
 import lombok.extern.slf4j.Slf4j;
 import org.springframework.context.event.EventListener;
