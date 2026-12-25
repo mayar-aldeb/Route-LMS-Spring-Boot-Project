@@ -54,13 +54,13 @@ public class CourseController {
     }
 
     @GetMapping
-    public ResponseEntity<Page<CourseResponse>> getAllCourses(@RequestParam(required = false) String title,
+    public ResponseEntity<Page<CourseResponse>> getAllCourses(@RequestParam(required = false) String q,
                                                               @RequestParam(required = false)  String level,
                                                               @RequestParam(required = false)  String tag,
                                                               @RequestParam int page,
                                                               @RequestParam(defaultValue = "10") @Max(50) int size,
                                                               @RequestParam(required = false)  String sort) {
-        return ResponseEntity.ok(courseService.getCourses(title, level, tag, page, size, sort));
+        return ResponseEntity.ok(courseService.getCourses(q, level, tag, page, size, sort));
 
     }
 

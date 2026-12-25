@@ -1,12 +1,12 @@
 package org.test1.route_lms.model;
 
 import jakarta.persistence.*;
-import lombok.Generated;
 import lombok.Getter;
 import lombok.Setter;
 import org.test1.route_lms.enums.AssignmentLatePolicy;
 
 import java.time.LocalDateTime;
+import java.util.List;
 
 @Entity
 @Getter
@@ -31,5 +31,7 @@ public class Assignment {
     @Enumerated(EnumType.STRING)
     private AssignmentLatePolicy latePolicy;
     private Integer penaltyPercent;
+    @OneToMany(mappedBy = "assignment")
+    private List<Submission> submissions;
 
 }

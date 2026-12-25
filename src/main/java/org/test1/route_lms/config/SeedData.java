@@ -54,18 +54,18 @@ public class SeedData {
         // 2. Instructors
         User instructor1 = createUser("Ahmed Mohamed", "ahmed@lms.com", "Instructor1234", UserRole.INSTRUCTOR);
 
-        User instructor2 = createUser("Mona Ali", "mona@lms.com", "Instructor1234!", UserRole.INSTRUCTOR);
+        User instructor2 = createUser("Mona Ali", "mona@lms.com", "Instructor1234", UserRole.INSTRUCTOR);
 
         // 3. Students
         createUser("Student One", "student1@lms.com", "Student1234", UserRole.STUDENT);
 
-        createUser("Student Two", "student2@lms.com", "Student1234!", UserRole.STUDENT);
+        createUser("Student Two", "student2@lms.com", "Student1234", UserRole.STUDENT);
 
-        createUser("Student Three", "student3@lms.com", "Student1234!", UserRole.STUDENT);
+        createUser("Student Three", "student3@lms.com", "Student1234", UserRole.STUDENT);
 
-        createUser("Student Four", "student4@lms.com", "Student1234!", UserRole.STUDENT);
+        createUser("Student Four", "student4@lms.com", "Student1234", UserRole.STUDENT);
 
-        createUser("Student Five", "student5@lms.com", "Student1234!", UserRole.STUDENT);
+        createUser("Student Five", "student5@lms.com", "Student1234", UserRole.STUDENT);
 
         // 4. Courses
         Course java = createCourse("Java Fundamentals", "Learn Java programming, OOP, and collections.", instructor1,CourseLevel.BEGINNER);
@@ -101,6 +101,7 @@ public class SeedData {
         cohort.setEndDate(LocalDate.now().plusMonths(4));
         cohort.setCapacity(30);
         cohort.setStatus(CohortStatus.OPEN);
+        cohort.setEnrollmentCount(0);
 
         cohortRepository.save(cohort);
     }

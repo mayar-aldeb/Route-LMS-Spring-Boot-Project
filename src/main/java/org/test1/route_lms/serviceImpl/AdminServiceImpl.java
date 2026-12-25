@@ -1,4 +1,4 @@
-package org.test1.route_lms.ServiceImpl;
+package org.test1.route_lms.serviceImpl;
 
 import lombok.RequiredArgsConstructor;
 import org.springframework.http.HttpStatus;

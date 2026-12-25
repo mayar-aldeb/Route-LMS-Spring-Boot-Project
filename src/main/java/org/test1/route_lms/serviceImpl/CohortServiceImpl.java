@@ -1,0 +1,119 @@
+package org.test1.route_lms.serviceImpl;
+
+import lombok.RequiredArgsConstructor;
+import lombok.extern.slf4j.Slf4j;
+import org.springframework.context.ApplicationEventPublisher;
+import org.springframework.data.domain.Page;
+import org.springframework.data.domain.PageRequest;
+import org.springframework.data.domain.Pageable;
+import org.springframework.http.HttpStatus;
+import org.springframework.orm.ObjectOptimisticLockingFailureException;
+import org.springframework.stereotype.Service;
+import org.test1.route_lms.Exception.CohortException;
+import org.test1.route_lms.Exception.CourseException;
+import org.test1.route_lms.dto.Cohort.CohortRequest;
+import org.test1.route_lms.dto.Cohort.CohortResponse;
+import org.test1.route_lms.dto.enrollment.CohortEnrollmentResponse;
+import org.test1.route_lms.enums.UserRole;
+import org.test1.route_lms.model.*;
+import org.test1.route_lms.observer.EnrollmentConfirmedEvent;
+import org.test1.route_lms.enums.CohortStatus;
+import org.test1.route_lms.enums.CourseStatus;
+import org.test1.route_lms.mapper.CohortMapper;
+import org.test1.route_lms.model.cohortStatus.CohortStateFactory;
+import org.test1.route_lms.repository.CohortRepo;
+import org.test1.route_lms.service.CohortService;
+import org.test1.route_lms.service.CourseService;
+import org.test1.route_lms.service.EnrollmentService;
+import org.test1.route_lms.service.UserService;
+
+import java.math.BigDecimal;
+
+
+@Service
+@RequiredArgsConstructor
+@Slf4j
+public class CohortServiceImpl implements CohortService {
+    private final CourseService courseService;
+    private final CohortMapper cohortMapper;
+    private final CohortRepo cohortRepo;
+    private final CohortTransactionService transactionService;
+    private final ApplicationEventPublisher publisher;
+    private final UserService userService;
+    private final EnrollmentService enrollmentService;
+
+
+    @Override
+    public CohortResponse createCohort(CohortRequest cohortRequest) {
+        if(cohortRequest.getEndDate().isBefore(cohortRequest.getStartDate()))
+            throw new CohortException(HttpStatus.CONFLICT,"end date should be after start date");
+        Course course =courseService.getCourseById(cohortRequest.getCourseId());
+        if(course.getStatus()!= CourseStatus.PUBLISHED)
+            throw new CohortException(HttpStatus.CONFLICT,"course status should be published");
+        Cohort cohort = cohortMapper.mapToCohort(cohortRequest);
+        cohort.setCourse(course);
+        return cohortMapper.mapToCohortResponse(cohortRepo.save(cohort));
+    }
+
+    @Override
+    public void changeCohortStatus(Long cohortId, String status) {
+        if(status.equalsIgnoreCase("completed"))
+            throw new CohortException(HttpStatus.CONFLICT,"status cannot be completed");
+        Cohort cohort =cohortRepo.findById(cohortId).orElseThrow(()->new CohortException(HttpStatus.NOT_FOUND,"cohort not found"));
+        CohortStatus cohortStatus;
+        try {
+             cohortStatus = CohortStatus.valueOf(status.toUpperCase());
+        }catch (IllegalArgumentException e) {
+            throw new CohortException(HttpStatus.CONFLICT,"cohort status should be one of COMPLETED, IN_PROGRESS or CANCELLED");
+        }
+        CohortStateFactory.setState(cohort,cohortStatus);
+        cohortRepo.save(cohort);
+    }
+
+    @Override
+    public void enroll(Long cohortId) {
+        Enrollment enrollment ;
+        try {
+           enrollment= transactionService.enrollAttempt(cohortId);
+        }catch (ObjectOptimisticLockingFailureException e) {
+           enrollment= transactionService.enrollAttempt(cohortId);
+        }
+        publisher.publishEvent(
+                new EnrollmentConfirmedEvent(
+                        enrollment.getStudent().getFullName()
+                        ,enrollment.getCohort().getName())
+        );
+
+    }
+
+    @Override
+    public Cohort getCohort(Long cohortId) {
+        return cohortRepo.findById(cohortId).orElseThrow(()->new CohortException(HttpStatus.NOT_FOUND,"cohort not found"));
+    }
+
+    @Override
+    public Page<CohortEnrollmentResponse> getEnrollmentsByCohortId(Long cohortId,int page,int pageSize) {
+        Cohort cohort =cohortRepo.findById(cohortId).orElseThrow(()->new CohortException(HttpStatus.NOT_FOUND,"cohort not found"));
+        User user = userService.getUserFromAuthentication();
+        if(user.getRole() == UserRole.INSTRUCTOR && !user.getId().equals(cohort.getCourse().getInstructor().getId()))
+            throw new CourseException(HttpStatus.FORBIDDEN,"Instructor can access only it's own courses");
+        Pageable pageable = PageRequest.of(page,pageSize);
+        Page<Enrollment> enrollments = enrollmentService.getEnrollments(pageable,cohortId);
+        return enrollments.map(this::mapToEnrollmentResponse);
+    }
+
+    @Override
+    public BigDecimal calculateGrade(Enrollment enrollment) {
+        return null;
+    }
+
+    private CohortEnrollmentResponse mapToEnrollmentResponse(Enrollment enrollment) {
+        CohortEnrollmentResponse response = new CohortEnrollmentResponse();
+        response.setStatus(enrollment.getStatus());
+        response.setStudentName(enrollment.getStudent().getFullName());
+        response.setEnrolledAt(enrollment.getEnrolledAt());
+        return response;
+    }
+
+
+}

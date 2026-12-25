@@ -1,12 +1,14 @@
 package org.test1.route_lms.model;
 
 import jakarta.persistence.*;
-import lombok.Getter;
-import lombok.Setter;
+import lombok.*;
 import org.test1.route_lms.enums.UserRole;
 
 import java.time.LocalDateTime;
-
+import java.util.List;
+@Builder
+@NoArgsConstructor
+@AllArgsConstructor
 @Getter
 @Setter
 @Entity
@@ -26,6 +28,8 @@ public class User {
     @Column(nullable = false)
     private UserRole role;
     private LocalDateTime createdAt= LocalDateTime.now();
+    @OneToMany(mappedBy = "student")
+    private List<Enrollment> enrollments;
 
 
 

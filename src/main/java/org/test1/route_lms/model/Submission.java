@@ -6,7 +6,6 @@ import lombok.Setter;
 import org.hibernate.annotations.JdbcTypeCode;
 import org.hibernate.type.SqlTypes;
 import org.test1.route_lms.enums.SubmissionStatus;
-import org.test1.route_lms.model.EmbeddedIds.SubmissionId;
 
 import java.time.LocalDateTime;
 
@@ -14,20 +13,19 @@ import java.time.LocalDateTime;
 @Getter
 @Setter
 public class Submission {
-    @EmbeddedId
-    private SubmissionId id;
+    @Id
+    @GeneratedValue(strategy = GenerationType.IDENTITY)
+    private Long id;
     @ManyToOne
-    @MapsId("studentId")
     private User student;
     @ManyToOne
-    @MapsId("assignmentId")
     private Assignment assignment;
     @Lob
     @Column(nullable = false)
     private String content;
     private LocalDateTime submittedAt=LocalDateTime.now();
     @Column(nullable = false)
-    private Boolean late;
+    private Boolean late=false;
     @JdbcTypeCode(SqlTypes.NUMERIC)
     @Column(precision = 5, scale = 2)
     private Double score;

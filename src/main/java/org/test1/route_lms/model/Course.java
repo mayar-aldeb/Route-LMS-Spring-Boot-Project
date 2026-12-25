@@ -1,15 +1,16 @@
 package org.test1.route_lms.model;
 
 import jakarta.persistence.*;
-import lombok.Getter;
-import lombok.Setter;
+import lombok.*;
 import org.test1.route_lms.enums.CourseLevel;
 import org.test1.route_lms.enums.CourseStatus;
 
 import java.time.LocalDateTime;
 import java.util.List;
 import java.util.Set;
-
+@Builder
+@NoArgsConstructor
+@AllArgsConstructor
 @Getter
 @Setter
 @Entity
