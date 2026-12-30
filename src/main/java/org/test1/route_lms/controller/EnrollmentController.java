@@ -29,7 +29,7 @@ public class EnrollmentController {
     @PostMapping("/{id}/lessons/{lessonId}/complete")
     @PreAuthorize("hasRole('STUDENT')")
     public void completeEnrollment(@PathVariable Long id, @PathVariable Long lessonId){
-        enrollmentService.completeLesson(id, lessonId);
+        enrollmentService.completeLesson(lessonId,id);
     }
 
 }

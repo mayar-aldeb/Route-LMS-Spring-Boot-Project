@@ -4,7 +4,6 @@ import lombok.Getter;
 import lombok.NoArgsConstructor;
 import lombok.Setter;
 import org.test1.route_lms.enums.UserRole;
-import org.test1.route_lms.secuirty.dto.AuthResponse;
 
 @Getter
 @Setter

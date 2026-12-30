@@ -7,7 +7,6 @@ import org.test1.route_lms.dto.Cohort.CohortRequest;
 import org.test1.route_lms.dto.Cohort.CohortResponse;
 import org.test1.route_lms.dto.Cohort.StudentResponse;
 import org.test1.route_lms.dto.enrollment.CohortEnrollmentResponse;
-import org.test1.route_lms.dto.enrollment.StudentEnrollmentResponse;
 import org.test1.route_lms.model.Cohort;
 import org.test1.route_lms.model.Enrollment;
 

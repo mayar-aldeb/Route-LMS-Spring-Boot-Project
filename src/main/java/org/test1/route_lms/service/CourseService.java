@@ -8,7 +8,6 @@ import org.test1.route_lms.dto.Course.CourseResponse;
 import org.test1.route_lms.dto.Course.UpdateCourseRequest;
 import org.test1.route_lms.model.Course;
 
-import java.util.List;
 
 @Service
 public interface CourseService {

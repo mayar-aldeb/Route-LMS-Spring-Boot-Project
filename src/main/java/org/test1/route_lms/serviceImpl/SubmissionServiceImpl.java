@@ -1,9 +1,12 @@
 package org.test1.route_lms.serviceImpl;
 
 import lombok.RequiredArgsConstructor;
+import org.springframework.context.ApplicationEventPublisher;
 import org.springframework.http.HttpStatus;
 import org.springframework.stereotype.Service;
+import org.springframework.transaction.annotation.Transactional;
 import org.test1.route_lms.Exception.AssignmentException;
+import org.test1.route_lms.dto.notification.SubmissionGrade;
 import org.test1.route_lms.dto.submission.GradeSubmissionRequest;
 import org.test1.route_lms.dto.submission.SubmissionResponse;
 import org.test1.route_lms.enums.EnrollmentStatus;
@@ -28,6 +31,7 @@ public class SubmissionServiceImpl implements SubmissionService {
     private final AssignmentService assignmentService;
     private final LatePolicyFactory latePolicyFactory;
     private final SubmissionMapper submissionMapper;
+    private final ApplicationEventPublisher publisher;
 
     @Override
     public SubmissionResponse submitAssignment(String submissionContent, Long AssignmentId) {
@@ -54,10 +58,11 @@ public class SubmissionServiceImpl implements SubmissionService {
     }
 
     @Override
+    @Transactional
     public SubmissionResponse gradeSubmission(GradeSubmissionRequest gradeSubmissionRequest, Long submissionId) {
         User instructor=userService.getUserFromAuthentication();
         Submission submission=submissionRepo.findById(submissionId).orElseThrow(()->new AssignmentException(HttpStatus.NOT_FOUND,"no submission found"));
-        if(submission.getAssignment().getCohort().getCourse().getId().equals(instructor.getId()))
+        if(!submission.getAssignment().getCohort().getCourse().getInstructor().getId().equals(instructor.getId()))
             throw new AssignmentException(HttpStatus.CONFLICT,"instructor hasn't access");
         if(gradeSubmissionRequest.getScore()>submission.getAssignment().getMaxScore())
             throw new AssignmentException(HttpStatus.CONFLICT,"score is bigger than max score");
@@ -70,7 +75,13 @@ public class SubmissionServiceImpl implements SubmissionService {
         if(submission.getLate())
             finalGrade= finalGrade-finalGrade*(submission.getAssignment().getPenaltyPercent().doubleValue()/100);
         submission.setFinalScore(finalGrade);
-        return submissionMapper.toSubmissionResponse(submissionRepo.save(submission));
+        SubmissionResponse response= submissionMapper.toSubmissionResponse(submissionRepo.save(submission));
+        publisher.publishEvent(new SubmissionGrade("SUBMISSION_GRADED",
+                submission.getStudent().getEmail(),
+                submission.getStudent().getId(),
+                submission.getAssignment().getTitle(),
+                submission.getFinalScore()));
+        return response;
     }
 
     @Override

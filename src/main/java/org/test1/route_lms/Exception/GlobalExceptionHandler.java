@@ -26,15 +26,14 @@ public class GlobalExceptionHandler {
     @ExceptionHandler({HttpClientErrorException.class})
     public ResponseEntity<ErrorResponse> handleException(HttpClientErrorException ex, HttpServletRequest request) {
         log.warn("HTTP client error: {}", ex.getMessage());
-        return new ResponseEntity<>(
-                ErrorResponse.builder()
-                        .timestamp(LocalDateTime.now())
-                        .message(ex.getMessage())
-                        .status(ex.getStatusCode())
-                        .path(request.getRequestURI())
-                        .error(request.getMethod())
-                        .build(),
-                ex.getStatusCode());
+        return ResponseEntity.status(ex.getStatusCode())
+                .body(ErrorResponse.builder()
+                    .timestamp(LocalDateTime.now())
+                    .message(ex.getMessage())
+                    .status(ex.getStatusCode())
+                    .path(request.getRequestURI())
+                    .error(request.getMethod())
+                    .build());
     }
 
     @ExceptionHandler({Exception.class})
@@ -71,7 +70,7 @@ public class GlobalExceptionHandler {
                 status = HttpStatus.BAD_REQUEST;
             }
             case HttpMessageNotReadableException e -> {
-                message = "Invalid request body: malformed JSON or incorrect data types";
+                message = "Invalid request body: malformed JSON or incorrect data types, "+e.getMessage();
                 status = HttpStatus.BAD_REQUEST;
             }
             case HttpRequestMethodNotSupportedException e -> {

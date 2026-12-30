@@ -18,6 +18,8 @@ import org.test1.route_lms.dto.Cohort.CohortRequest;
 import org.test1.route_lms.dto.Cohort.CohortResponse;
 import org.test1.route_lms.dto.Cohort.StudentResponse;
 import org.test1.route_lms.dto.enrollment.CohortEnrollmentResponse;
+import org.test1.route_lms.dto.notification.CertificateIssue;
+import org.test1.route_lms.dto.notification.EnrollmentConfirmation;
 import org.test1.route_lms.enums.EnrollmentStatus;
 import org.test1.route_lms.enums.UserRole;
 import org.test1.route_lms.model.*;
@@ -82,6 +84,7 @@ public class CohortServiceImpl implements CohortService {
     }
 
     @Override
+    @Transactional
     public void enroll(Long cohortId) {
         Enrollment enrollment ;
         try {
@@ -89,6 +92,12 @@ public class CohortServiceImpl implements CohortService {
         }catch (ObjectOptimisticLockingFailureException e) {
            enrollment= transactionService.enrollAttempt(cohortId);
         }
+
+        publisher.publishEvent(new EnrollmentConfirmation("ENROLLMENT_CONFIRMED",
+                enrollment.getStudent().getEmail(),
+                enrollment.getStudent().getId(),
+                enrollment.getCohort().getCourse().getTitle(),
+                enrollment.getCohort().getName()));
         publisher.publishEvent(
                 new EnrollmentConfirmedEvent(
                         enrollment.getStudent().getFullName()
@@ -160,6 +169,12 @@ public class CohortServiceImpl implements CohortService {
                                 ,certificate.getFinalGrade()
                                 ,certificate.getIssuedAt());
                 publisher.publishEvent(certificateIssued);
+                publisher.publishEvent(new CertificateIssue("CERTIFICATE_ISSUED",
+                        enrollment.getStudent().getEmail(),
+                        enrollment.getStudent().getId(),
+                        enrollment.getCohort().getCourse().getTitle(),
+                        certificate.getVerificationCode()
+                        ));
             }
         }
     }
@@ -173,8 +188,8 @@ public class CohortServiceImpl implements CohortService {
                 throw new CourseException(HttpStatus.FORBIDDEN,"no access to the cohort");
         }
         Comparator<Enrollment> comparator =Comparator
-                .comparing(Enrollment::getFinalGrade)
-                .reversed()
+                .comparing(Enrollment::getFinalGrade,
+                        Comparator.nullsLast(Comparator.reverseOrder()))
                 .thenComparing(enrollment -> enrollment.getStudent().getFullName());
         List<Enrollment> studentEnrollments =cohort.getEnrollments()
                 .stream()

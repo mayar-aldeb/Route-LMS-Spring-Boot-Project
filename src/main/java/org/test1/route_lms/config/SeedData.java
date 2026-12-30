@@ -39,11 +39,11 @@ public class SeedData {
 
 
     @PostConstruct
+    @Transactional
     public void init() {
         seed();
     }
 
-    @Transactional
     public void seed() {
         if (userRepository.count() > 0) {
             return;

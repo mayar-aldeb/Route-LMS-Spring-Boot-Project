@@ -42,6 +42,8 @@ public class EnrollmentServiceImpl implements EnrollmentService {
         if(!enrollment.getStudent().getId().equals(student.getId())){
             throw new EnrollmentException(HttpStatus.FORBIDDEN,"student not allowed");
         }
+        if(enrollment.getStatus()==EnrollmentStatus.WITHDRAWN)
+            throw new EnrollmentException(HttpStatus.CONFLICT,"enrollment already withdrawn");
         if(enrollment.getCohort().getStatus() == CohortStatus.COMPLETED)
             throw new EnrollmentException(HttpStatus.CONFLICT,"cohort is completed");
         enrollment.setStatus(EnrollmentStatus.WITHDRAWN);
